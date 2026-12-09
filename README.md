@@ -31,6 +31,10 @@ The redirect is a `307` with `Cache-Control: no-store`, deliberately never a
 permanent redirect: since a roxy's target can change at any time, nothing
 (browser, wallet, CDN) should ever cache where it currently points.
 
+A roxy only redirects while its owner can still use Roxy: if the wallet is
+deleted, the account is deactivated or blocked, or Roxy is turned off for that
+user, its link answers `404` like a roxy that never existed.
+
 ## Usage
 
 1. Install the extension in LNbits.
