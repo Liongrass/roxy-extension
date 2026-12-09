@@ -57,6 +57,16 @@ async def api_create_roxy(
 ) -> Roxy:
     if not data.wallet:
         data.wallet = key_info.wallet.id
+    elif data.wallet != key_info.wallet.id:
+        # A roxy shows up in its wallet owner's dashboard and is managed with
+        # that wallet's admin key. Never let a caller bind one to a wallet they
+        # did not authenticate as -- that would plant an attacker-chosen
+        # redirect in someone else's account, or (with a made-up wallet id)
+        # create a public redirector no key can ever edit or delete.
+        raise HTTPException(
+            status_code=HTTPStatus.FORBIDDEN,
+            detail="Cannot create a roxy for another wallet.",
+        )
 
     roxy = await create_roxy(data, data.wallet)
     return _with_urls(roxy, request)
